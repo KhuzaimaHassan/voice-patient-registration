@@ -1,68 +1,53 @@
-# 🎙️ Voice Patient Registration
+# Voice Patient Registration
 
 <p align="center">
-  <strong>Production-ready Voice AI Intake Agent & Backend Pipeline for U.S. Healthcare Clinics</strong>
+  <strong>Voice-first patient intake agent (Vapi.ai) and FastAPI + PostgreSQL backend (MVP)</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/KhuzaimaHassan/voice-patient-registration"><img src="https://img.shields.io/badge/GitHub-Repository-blue?logo=github" alt="Repository"></a>
-  <a href="https://voice-patient-registration-b4n2.onrender.com/docs"><img src="https://img.shields.io/badge/Swagger%20Docs-Live%20API-009688?logo=fastapi&logoColor=white" alt="Swagger Docs"></a>
-  <a href="https://voice-patient-registration-b4n2.onrender.com/health"><img src="https://img.shields.io/badge/Health%20Status-Active-brightgreen?logo=render" alt="Health Status"></a>
-  <img src="https://img.shields.io/badge/Tests-11%2F11%20Passing-success?logo=pytest" alt="Tests 11/11 Passing">
+  <a href="https://voice-patient-registration-b4n2.onrender.com/docs"><img src="https://img.shields.io/badge/Swagger%20Docs-OpenAPI-009688?logo=fastapi&logoColor=white" alt="Swagger Docs"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/FastAPI-0.141.1-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Postgres-Supabase-3ECF8E?logo=supabase&logoColor=white" alt="Supabase Postgres">
-  <img src="https://img.shields.io/badge/Voice%20Engine-Vapi.ai-7B2CBF" alt="Vapi.ai">
-  <img src="https://img.shields.io/badge/License-MIT-yellow" alt="License MIT">
+  <img src="https://img.shields.io/badge/Voice-Vapi.ai-7B2CBF" alt="Vapi.ai">
 </p>
 
 ---
 
-## 📌 Table of Contents
+## Table of Contents
 
-- [⚡ Live Demo & Quick Links](#-live-demo--quick-links)
-- [✨ Key Highlights](#-key-highlights)
-- [🏛️ System Architecture](#️-system-architecture)
-- [🛠️ Tech Stack & Economics](#️-tech-stack--economics)
-- [🗣️ Conversational Intake Flow](#️-conversational-intake-flow)
-- [📞 Real Call Transcript Walkthrough](#-real-call-transcript-walkthrough)
-- [📡 API & Webhook Reference](#-api--webhook-reference)
-- [⚖️ Design Decisions & Trade-offs](#️-design-decisions--trade-offs)
-- [💻 Local Development Setup](#-local-development-setup)
-- [🧪 Test Suite Coverage](#-test-suite-coverage)
-- [📂 Repository Layout](#-repository-layout)
-- [🔮 Known Limitations & Roadmap](#-known-limitations--roadmap)
+- [Overview & Deployment Links](#overview--deployment-links)
+- [System Architecture](#system-architecture)
+- [Tech Stack](#tech-stack)
+- [Conversational Intake Flow](#conversational-intake-flow)
+- [API & Webhook Reference](#api--webhook-reference)
+- [Design Decisions & Trade-offs](#design-decisions--trade-offs)
+- [Local Development Setup](#local-development-setup)
+- [Testing](#testing)
+- [Repository Layout](#repository-layout)
+- [Known Limitations & Roadmap](#known-limitations--roadmap)
 
 ---
 
-## ⚡ Live Demo & Quick Links
+## Overview & Deployment Links
 
-> Callers dial a real U.S. phone number and speak with an empathetic, conversational AI agent that collects required patient information, accurately transcribes names, addresses, and accents, offers optional healthcare fields, reads back all details for explicit verbal confirmation, and securely persists the record to PostgreSQL.
+This project implements a voice-based patient registration MVP. A caller dials a Vapi-provisioned U.S. phone number, speaks with an AI assistant configured in Vapi.ai to collect required and optional intake fields, verbally confirms a read-back summary, and triggers a webhook call to a FastAPI backend that validates and persists the record to PostgreSQL.
 
-| Resource | Link / Access |
+| Resource | Details |
 |---|---|
-| 📞 **Live Dial-in Phone Number** | **`+1 (346) 344-1337`** *(Direct U.S. Inbound PSTN)* |
-| 🌐 **Interactive Swagger Docs** | [voice-patient-registration-b4n2.onrender.com/docs](https://voice-patient-registration-b4n2.onrender.com/docs) |
-| 🩺 **Backend Health Endpoint** | [voice-patient-registration-b4n2.onrender.com/health](https://voice-patient-registration-b4n2.onrender.com/health) |
-| 🚀 **Live Production API Base** | `https://voice-patient-registration-b4n2.onrender.com` |
-| 🔒 **Dedicated Vapi Webhook** | `https://voice-patient-registration-b4n2.onrender.com/vapi/register-patient` |
-| 📂 **GitHub Repository** | [github.com/KhuzaimaHassan/voice-patient-registration](https://github.com/KhuzaimaHassan/voice-patient-registration) |
+| **Vapi Inbound Number** | `+1 (346) 344-1337` *(configured in Vapi dashboard)* |
+| **API Base URL** | `https://voice-patient-registration-b4n2.onrender.com` |
+| **Swagger UI / ReDoc** | [Swagger UI (`/docs`)](https://voice-patient-registration-b4n2.onrender.com/docs) · [ReDoc (`/redoc`)](https://voice-patient-registration-b4n2.onrender.com/redoc) |
+| **Health Check** | [GET `/health`](https://voice-patient-registration-b4n2.onrender.com/health) |
+| **Vapi Tool Webhook** | `POST https://voice-patient-registration-b4n2.onrender.com/vapi/register-patient` |
+| **Repository** | [github.com/KhuzaimaHassan/voice-patient-registration](https://github.com/KhuzaimaHassan/voice-patient-registration) |
 
 ---
 
-## ✨ Key Highlights
+## System Architecture
 
-- **🎯 Ultra-Low Acoustic Error Rate**: Powered by **Soniox `STT RT v5`** (1.8% Word Error Rate vs 3.3% on Deepgram Nova-2), eliminating common transcription errors with regional accents, medical terms, and street addresses.
-- **💰 67% Cost Reduction**: Built on Vapi's **Cost Saver preset** (Soniox STT + GPT-5 Mini + Elliot v2 native voice) reducing call costs from **$0.94** to **$0.31** for a 5-minute call (~$0.065/min total).
-- **🛡️ Uncompromising Data Integrity**: Zero records saved without **explicit verbal confirmation**. Real-time validation checks for ISO dates (in the past, <150 years), E.164 phone numbers, valid 2-letter state codes, and 5-digit ZIPs.
-- **🔄 Dynamic Self-Correction**: Callers can interrupt or state corrections (e.g., *"My ZIP code is 78702, not 78701"*), and the agent updates state and re-reads the summary.
-- **🔒 Strictly Enforced Security**: Webhook requires matching `X-Vapi-Secret` authentication header (rejecting invalid/missing tokens with HTTP 401).
-- **🗄️ Resilient Cloud Persistence**: Managed **Supabase PostgreSQL** via PgBouncer transaction pooling with soft-delete safety (`deleted_at`).
-
----
-
-## 🏛️ System Architecture
-
-```
+```text
                        ┌─────────────────────────┐
                        │   Caller (Mobile/PSTN)  │
                        └────────────┬────────────┘
@@ -70,152 +55,111 @@
                                     ▼
                        ┌─────────────────────────┐
                        │   Free Vapi US Number   │
-                       │ (Native Telephony/SIP)  │
+                       │   (Vapi Telephony)      │
                        └────────────┬────────────┘
                                     │
                                     ▼
        ┌────────────────────────────────────────────────────────┐
-       │                 Vapi.ai Voice Platform                 │
-       │  • STT: Soniox RT v5 (1.8% WER, accent-tolerant)       │
-       │  • LLM: GPT-5 Mini (Dialogue & JSON Argument Parsing)  │
-       │  • TTS: Elliot v2 (Low-latency natural audio)          │
+       │             Vapi.ai Assistant (Dashboard)              │
+       │  • Preset: Cost Saver (Soniox STT + GPT-5 Mini +       │
+       │    Elliot v2 TTS)                                      │
+       │  • Tool: register_patient                              │
        └────────────────────────────┬───────────────────────────┘
-                                    │ POST Tool Call: register_patient
-                                    │ Header: x-vapi-secret (Strict 401 gate)
+                                    │ POST /vapi/register-patient
+                                    │ Header: X-Vapi-Secret (or Bearer)
                                     ▼
        ┌────────────────────────────────────────────────────────┐
        │             FastAPI Backend (Render.com)               │
-       │  ├─ POST /vapi/register-patient (Vapi Webhook Router)  │
-       │  ├─ /patients (Standard CRUD REST API)                 │
+       │  ├─ POST /vapi/register-patient  (Vapi envelope)       │
+       │  ├─ /patients                    (REST CRUD API)       │
        │  ├─ Service: patient_service.create_patient_record()   │
-       │  └─ Validation: Pydantic v2 (ISO dates, E.164, Regex)  │
+       │  └─ Validation: Pydantic v2 (schemas.py)               │
        └────────────────────────────┬───────────────────────────┘
                                     │ SQLAlchemy 2.x (asyncpg)
                                     ▼
        ┌────────────────────────────────────────────────────────┐
-       │         Supabase PostgreSQL (PgBouncer Pooler)         │
-       │  • Table: patients                                     │
-       │  • Constraints: E.164, State Regex, Plausible DOB      │
-       │  • Soft Delete: deleted_at IS NULL                     │
+       │           PostgreSQL (Supabase / PgBouncer)            │
+       │  • Table: patients (DB CHECK constraints & indexes)    │
+       │  • Soft delete: deleted_at IS NULL                     │
        └────────────────────────────────────────────────────────┘
 ```
 
----
-
-## 🛠️ Tech Stack & Economics
-
-| Layer | Component | Version / Tier | Primary Role & Economics |
-|---|---|---|---|
-| **Telephony Gateway** | **Free Vapi Number** | Native Vapi US PSTN | Inbound U.S. phone line; direct PSTN termination |
-| **Speech-to-Text** | **Soniox (`STT RT v5`)** | Cost Saver ($0.004/min) | Best-in-class 1.8% Word Error Rate; accent-resilient |
-| **LLM Inference** | **GPT-5 Mini** | Cost Saver ($0.01/min) | Dialogue state reasoning & deterministic tool execution |
-| **Voice Synthesis** | **Vapi Elliot v2** | Cost Saver ($0.02/min) | Natural, low-latency conversational English voice |
-| **Backend Framework** | **FastAPI** | `>= 0.111.0` (Python 3.11+) | Async REST API, OpenAPI docs, and dedicated webhook router |
-| **Validation Layer** | **Pydantic v2** | `>= 2.7.0` | Schema enforcement, ISO 8601 formatting, E.164 parser |
-| **Database ORM** | **SQLAlchemy 2.x** | Asyncpg Driver | Async relational mapping with statement caching disabled |
-| **Schema Migrations**| **Alembic** | Latest | Version-controlled database schema management |
-| **Database** | **Supabase Postgres** | Free Tier (500 MB) | Cloud PostgreSQL with PgBouncer transaction pooling |
-| **Deployment** | **Render.com** | Free Web Service | Automated Git CI/CD, TLS certificates, environment manager |
-| **Test Suite** | **pytest + httpx** | Asyncio | 11/11 automated unit and integration tests passing |
+### Key Backend Capabilities (Implemented in Code)
+- **Dual Interface Sharing One Service Layer**: `POST /patients` (standard REST) and `POST /vapi/register-patient` (Vapi tool-call envelope) both validate with `PatientCreate` and persist via `app/services/patient_service.py:create_patient_record`.
+- **Schema & Database Validation**: Enforced in both Pydantic (`app/schemas.py`) and PostgreSQL `CHECK` constraints (`app/models.py`):
+  - `date_of_birth`: must be in the past and within the last 150 years.
+  - `sex`: `male`, `female`, `other`, or `prefer_not_to_say`.
+  - `phone_number` & `emergency_contact_phone`: E.164 format (`^\+[1-9]\d{7,14}$`).
+  - `state`: 2 uppercase letters (`^[A-Z]{2}$`).
+  - `zip_code`: 5-digit or ZIP+4 (`^\d{5}(-\d{4})?$`).
+- **Webhook Authentication**: `POST /vapi/register-patient` strictly requires `VAPI_WEBHOOK_SECRET` to be configured and matched against the `x-vapi-secret` header or `Authorization: Bearer <secret>` header, returning `401 Unauthorized` otherwise.
+- **Soft Deletes**: `DELETE /patients/{id}` sets `deleted_at` rather than removing rows; all `/patients` queries filter `deleted_at IS NULL`.
+- **PgBouncer Compatibility**: `app/database.py` disables asyncpg statement caches (`statement_cache_size=0`, `prepared_statement_cache_size=0`) and bounds pooling (`pool_size=5`, `max_overflow=2`, `pool_pre_ping=True`).
 
 ---
 
-## 🗣️ Conversational Intake Flow
+## Tech Stack
+
+| Layer | Component | Details |
+|---|---|---|
+| **Voice Platform** | Vapi.ai | Telephony, STT/LLM/TTS orchestration, and tool-call webhook (configured in Vapi dashboard; see `docs/11-vapi-assistant-config.md`) |
+| **Vapi Preset** | Cost Saver | Soniox (`STT RT v5`), GPT-5 Mini (Vapi OpenAI integration), Elliot v2 voice (documented in `docs/01-tech-stack.md` & `docs/11-vapi-assistant-config.md`) |
+| **API Framework** | FastAPI `0.141.1` | Python 3.11+, async routes, Swagger (`/docs`), ReDoc (`/redoc`) |
+| **Validation** | Pydantic `2.13.5` | `pydantic-settings 2.15.0`, `email-validator 2.3.0` |
+| **ORM & Migrations** | SQLAlchemy `2.0.52` + Alembic `1.19.2` | Async engine with `asyncpg 0.31.0` |
+| **Database** | Supabase PostgreSQL | Managed Postgres (free tier, 500 MB) |
+| **Hosting** | Render.com | Free Web Service configured via `render.yaml` |
+| **Testing** | pytest `9.1.1` + httpx `0.28.1` | `pytest-asyncio 1.4.0` |
+
+---
+
+## Conversational Intake Flow
+
+The assistant behavior is defined in the Vapi system prompt (`docs/11-vapi-assistant-config.md`), not enforced by backend state machines:
 
 ```mermaid
 flowchart TD
-    Start([📞 Caller Dials In]) --> Greeting["Greeting & Explanation<br/><i>'I'm here to help you register...'</i>"]
-    
+    Start([Caller Dials In]) --> Greeting["Greeting & Explanation"]
+
     subgraph P1 ["Phase 1: Sequential Required Intake"]
         direction TB
-        F1["First & Last Name"] --> F2["Date of Birth (ISO YYYY-MM-DD)"]
-        F2 --> F3["Biological Sex (Enum)"]
+        F1["First & Last Name"] --> F2["Date of Birth (YYYY-MM-DD)"]
+        F2 --> F3["Sex (male / female / other / prefer_not_to_say)"]
         F3 --> F4["Phone Number (+1 E.164)"]
         F4 --> F5["Street Address"]
-        F5 --> F6["City & State (2-Letter Code)"]
-        F6 --> F7["ZIP Code (5 Digits)"]
+        F5 --> F6["City & State (2-letter code)"]
+        F6 --> F7["ZIP Code (5 digits)"]
     end
-    
+
     Greeting --> P1
-    
-    subgraph P2 ["Phase 2: Optional Fields Offer (Mandatory Step)"]
-        Offer{"'Would you like to provide<br/>optional details?'"}
-        Offer -- Yes --> OptFields["Collect: Apt/Suite, Email,<br/>Insurance, Language, Emergency"]
-        Offer -- No / Skip --> ReadBack
+
+    subgraph P2 ["Phase 2: Optional Fields Offer"]
+        Offer{"Offer optional details?"}
+        Offer -- Yes --> OptFields["Collect: Apt/Suite, Email,<br/>Insurance, Language, Emergency Contact"]
+        Offer -- "No / Skip" --> ReadBack
         OptFields --> ReadBack
     end
-    
+
     P1 --> Offer
-    
-    subgraph P3 ["Phase 3: Verbal Confirmation & Correction Loop"]
-        ReadBack["Comprehensive Verbal Read-Back<br/><i>'Does all of that information sound correct?'</i>"]
-        Confirm{"Caller Confirms?"}
+
+    subgraph P3 ["Phase 3: Read-Back & Confirmation Loop"]
+        ReadBack["Read back all collected details"]
+        Confirm{"Caller confirms?"}
         ReadBack --> Confirm
-        Confirm -- "No / Mistake" --> Correct["Acknowledge & Update Field"]
+        Confirm -- "No / Correction" --> Correct["Update field"]
         Correct --> ReadBack
     end
-    
-    Confirm -- "Yes" --> ToolCall["Execute Tool: register_patient<br/><i>POST /vapi/register-patient</i>"]
-    ToolCall --> Success["Spoken Confirmation & Closing<br/><i>'Your registration is successfully saved!'</i>"]
-    Success --> EndCall([📴 Call Ends Cleanly])
+
+    Confirm -- "Yes" --> ToolCall["Call register_patient<br/>POST /vapi/register-patient"]
+    ToolCall --> EndCall([Spoken Result & Hang Up])
 ```
 
 ---
 
-## 📞 Real Call Transcript Walkthrough
+## API & Webhook Reference
 
-Here is a verified snippet from a live end-to-end call completed with the assistant:
+All standard endpoints and global error handlers (`404`, `422`, `500`, and `HTTPException` such as `401`) return the unified envelope:
 
-<details>
-<summary><strong>🔍 Click to expand the live call transcript</strong></summary>
-
-```text
-Assistant: Hello, thank you for calling Patient Registration. I'm here to help you register as a new patient today. Could you please tell me your first name?
-Caller:    John.
-Assistant: Thank you, Jon. And what is your last name?
-Caller:    Smith.
-Assistant: Thank you, Jon. And what is your date of birth? For example, May 15, 1990.
-Caller:    May 22, 1992.
-Assistant: Thank you, Jon. I have May 22, 1992. Could you please confirm that's correct?
-Caller:    Yes.
-Assistant: Are you male, female, or would you prefer other, or prefer not to say?
-Caller:    Male.
-Assistant: What is your 10-digit phone number with area code?
-Caller:    555. 622. 7333.
-Assistant: I have 5556227333 as the 10 digits (+1 555-622-7333). Is that correct?
-Caller:    Yes.
-Assistant: What is your street address? For example, 123 Main Street.
-Caller:    123 Main Street.
-Assistant: And what city do you live in?
-Caller:    San Francisco.
-Assistant: Which state is that in?
-Caller:    New York.
-Assistant: And what is your 5-digit ZIP code?
-Caller:    75987.
-Assistant: Thank you, Jon. That covers the essential registration details. Would you like to provide a few optional details, such as an apartment or suite number, email address, insurance details, or emergency contact?
-Caller:    Yes.
-Assistant: Would you like to provide an apartment, suite, or unit number for your address? Or would you prefer to skip it?
-Caller:    Skip it.
-Assistant: Thank you. Let me read everything back to make sure I recorded your details accurately. 
-           Full name: Jon Smith. 
-           Date of birth: May 22, 1992. 
-           Sex: male. 
-           Phone number: +1 555 622 7333. 
-           Address: 123 Main Street, San Francisco, NY 75987. 
-           Preferred language: English. 
-           Does all of that information sound correct to you?
-Caller:    Yes.
-Assistant: Please hold on for just a moment while I save your registration details.
-           [Tool register_patient executes -> HTTP 200]
-Assistant: You are all set! Your patient registration has been successfully saved. Welcome to the clinic!
-```
-</details>
-
----
-
-## 📡 API & Webhook Reference
-
-All REST endpoints enforce a uniform response envelope:
 ```json
 {
   "data": { ... },
@@ -223,182 +167,167 @@ All REST endpoints enforce a uniform response envelope:
 }
 ```
 
-### Endpoints Table
+`POST /vapi/register-patient` returns Vapi's expected `results` array on handled outcomes (validation errors, missing `toolCalls`, DB errors, and success) with HTTP `200`, and returns the standard `401` error envelope if authentication fails:
 
-| Method | Endpoint | Description | Auth Header |
+```json
+{
+  "results": [
+    {
+      "toolCallId": "<id>",
+      "result": "Patient Jane Doe has been successfully registered with ID <uuid>."
+    }
+  ]
+}
+```
+
+### Endpoints
+
+| Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/health` | Service health status | None |
-| `GET` | `/docs` | Interactive OpenAPI Swagger UI | None |
-| `GET` | `/patients` | List patients (supports `phone_number` and `city` query filters) | None |
-| `GET` | `/patients/{id}` | Retrieve patient record by UUID | None |
-| `POST` | `/patients` | Create patient via standard REST JSON payload | None |
-| `PUT` | `/patients/{id}` | Update patient fields (at least one field required) | None |
-| `DELETE` | `/patients/{id}` | Soft-delete patient (`deleted_at` timestamp recorded) | None |
-| `POST` | `/vapi/register-patient` | Dedicated Vapi tool-call webhook endpoint | `X-Vapi-Secret` (**Required**) |
+| `GET` | `/` | Service metadata (`name`, `status`, `version`, links) | None |
+| `GET` | `/health` | Health check (`{"data": {"status": "ok"}, "error": null}`) — does not query DB | None |
+| `GET` | `/docs` | Swagger UI | None |
+| `GET` | `/redoc` | ReDoc UI | None |
+| `GET` | `/patients` | List active patients. Query params: `phone`, `last_name`, `city`, `state`, `limit` (1–200, default 50), `offset` (default 0) | None |
+| `GET` | `/patients/{id}` | Retrieve active patient by UUID | None |
+| `POST` | `/patients` | Create patient (`PatientCreate` JSON body) | None |
+| `PUT` | `/patients/{id}` | Partial update (`PatientUpdate` JSON body; at least one field required) | None |
+| `DELETE` | `/patients/{id}` | Soft-delete patient (sets `deleted_at`) | None |
+| `POST` | `/vapi/register-patient` | Vapi tool-call webhook (`message.toolCalls[0].function.arguments`) | `X-Vapi-Secret` or `Authorization: Bearer` (**Required**) |
 
 ---
 
-## ⚖️ Design Decisions & Trade-offs
+## Design Decisions & Trade-offs
 
-### 1. Built-in Vapi Free U.S. Number vs. Twilio Telephony
-* **Decision**: Leveraged Vapi's direct U.S. PSTN number provisioning instead of Twilio SIP trunks.
-* **Why**: Twilio trials require international credit cards and restrict unverified phone numbers from dialing in. Vapi provides native, unverified U.S. numbers directly in the dashboard, enabling anyone to dial in immediately.
-
-### 2. Vapi Cost Saver Preset (Soniox + GPT-5 Mini + Elliot) vs. External Groq LLM
-* **Decision**: Adopted Vapi's native Cost Saver preset as production configuration.
-* **Why**:
-  - **Acoustic Accuracy**: Soniox `STT RT v5` features a **1.8% Word Error Rate** (vs 3.3% on Deepgram Nova-2), successfully catching street names and cities without mishearing.
-  - **Function Calling**: GPT-5 Mini produced deterministic schema parsing on the first turn without dropped parameters.
-  - **Cost**: Total per-call costs dropped by **67%** (from $0.94 down to $0.31 for ~5-minute calls).
-
-### 3. Supabase Cloud Postgres vs. SQLite
-* **Decision**: Managed PostgreSQL on Supabase rather than SQLite.
-* **Why**: Render free web services have an **ephemeral disk**; local SQLite files are wiped on redeploy, restart, or idle spin-down. Supabase guarantees persistent cloud storage.
-
-### 4. Dedicated `/vapi/register-patient` Webhook vs. Modifying `/patients`
-* **Decision**: Kept `/patients` as a clean REST endpoint and built `/vapi/register-patient` as a dedicated webhook.
-* **Why**: Avoids polluting standard REST contracts with proprietary Vapi tool envelopes (`message.toolCalls[0].function.arguments`), while sharing core logic through `app/services/patient_service.py:create_patient_record`.
+1. **Vapi Free U.S. Number vs. Twilio**: Vapi's built-in Free Vapi Number was used instead of Twilio SIP trunking to avoid Twilio trial country and caller-verification restrictions.
+2. **Vapi Cost Saver Preset vs. External Groq LLM**: The original plan (`docs/06-setup-provisioning.md`) targeted Groq (`llama-3.3-70b-versatile`) as a custom LLM. The active Vapi configuration uses Vapi's Cost Saver preset (Soniox STT, GPT-5 Mini, Elliot v2) for unified Vapi billing, built-in tool calling, and lower observed per-call spend during manual testing (Groq remains documented as a fallback in `docs/11-vapi-assistant-config.md`).
+3. **Supabase Postgres vs. SQLite**: Render's free Web Service uses an ephemeral filesystem that resets on restarts/redeploys, so managed Supabase PostgreSQL is used for persistence.
+4. **Separate `/vapi/register-patient` Route vs. Dual-Format `/patients`**: Keeping `/vapi/register-patient` separate preserves the clean REST contract on `/patients` while isolating Vapi's nested request/response envelope in `app/routers/vapi_webhook.py`.
 
 ---
 
-## 💻 Local Development Setup
+## Local Development Setup
 
-### 1. Clone & Environment
+### Prerequisites
+- Python 3.11+
+- A running PostgreSQL database (local Postgres or Supabase)
+
+### 1. Install Dependencies
+
 ```bash
 git clone https://github.com/KhuzaimaHassan/voice-patient-registration.git
 cd voice-patient-registration/backend
 
-# Create virtual environment
 python -m venv .venv
-
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 # macOS / Linux:
 source .venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 ```
 
 ### 2. Configure Environment Variables
+
 ```bash
 cp .env.example .env
 ```
-Edit `.env` and configure:
-```env
-DATABASE_URL=postgresql+asyncpg://<user>:<password>@<supabase-host>:5432/postgres
-VAPI_WEBHOOK_SECRET=your_custom_webhook_secret
-ENVIRONMENT=development
-LOG_LEVEL=DEBUG
-```
+
+Variables read by `app/config.py` (`Settings`):
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `DATABASE_URL` | Yes | — | Async Postgres URL (`postgresql+asyncpg://...`) |
+| `VAPI_WEBHOOK_SECRET` | Yes (at runtime for webhook) | `""` | Shared secret checked on `POST /vapi/register-patient` |
+| `ENVIRONMENT` | No | `"production"` | `"development"` (enables SQLAlchemy `echo=True`) or `"production"` |
+| `LOG_LEVEL` | No | `"INFO"` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
+| `ALLOWED_ORIGINS` | No | `""` | Comma-separated CORS origins; if empty, CORS middleware is not added |
 
 ### 3. Run Migrations & Start Server
-```bash
-# Run database migrations
-alembic upgrade head
 
-# Start local server
+```bash
+alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
-Visit `http://localhost:8000/docs` to test via Swagger UI.
+
+Interactive docs will be available at `http://localhost:8000/docs`.
 
 ---
 
-## 🧪 Test Suite Coverage
+## Testing
 
-Run the automated test suite with verbose reporting:
+Tests live in `backend/tests/` (11 tests total across `test_patients_api.py` and `test_vapi_webhook.py`):
+
 ```bash
+cd backend
 pytest tests/ -v
 ```
 
-```text
-tests/test_patients_api.py::test_root_endpoint PASSED                    [  9%]
-tests/test_patients_api.py::test_health_check PASSED                     [ 18%]
-tests/test_patients_api.py::test_swagger_docs_endpoint PASSED            [ 27%]
-tests/test_patients_api.py::test_unknown_route_returns_envelope_404 PASSED [ 36%]
-tests/test_patients_api.py::test_patient_full_lifecycle PASSED           [ 45%]
-tests/test_patients_api.py::test_patient_validation_errors PASSED        [ 54%]
-tests/test_vapi_webhook.py::test_vapi_register_patient_success PASSED    [ 63%]
-tests/test_vapi_webhook.py::test_vapi_register_patient_validation_failure PASSED [ 72%]
-tests/test_vapi_webhook.py::test_vapi_register_patient_missing_required PASSED [ 81%]
-tests/test_vapi_webhook.py::test_vapi_register_patient_missing_tool_calls PASSED [ 90%]
-tests/test_vapi_webhook.py::test_vapi_register_patient_secret_header PASSED [100%]
-
-======================= 11 passed, 2 warnings in 0.40s =======================
-```
+> **Note:** The test suite connects to the PostgreSQL instance configured in `DATABASE_URL` (via `.env`). Eight tests covering system endpoints, webhook validation errors, missing `toolCalls`, and `X-Vapi-Secret` auth run without hitting the DB, while the 3 DB-backed integration tests (`test_patient_full_lifecycle`, `test_patient_validation_errors`, `test_vapi_register_patient_success`) require a reachable PostgreSQL server with migrations applied.
 
 ---
 
-## 📂 Repository Layout
+## Repository Layout
 
-```
+```text
 voice-patient-registration/
-│
 ├── .gitignore
-├── README.md                        # Master documentation & visual guide
-├── render.yaml                      # Render Infrastructure as Code Blueprint
-│
-├── docs/                            # Deep engineering documentation
-│   ├── 00-architecture.md           # System architecture & data flow
-│   ├── 01-tech-stack.md             # Stack rationale & cost comparison
-│   ├── 02-database-schema.md        # Table schema, types, & constraints
-│   ├── 03-api-spec.md               # REST API contract & response envelopes
-│   ├── 04-voice-agent-design.md     # Dialogue script, prompts, & state machine
-│   ├── 05-env-and-secrets.md        # Environment variable definitions
-│   ├── 06-setup-provisioning.md     # Step-by-step infrastructure provisioning
-│   ├── 07-testing-plan.md           # Test cases & validation matrices
-│   ├── 08-readme-template.md        # Baseline specification
-│   ├── 09-next-steps-bonus.md       # Bonus feature specifications
-│   ├── 10-render-config.md          # Cloud deployment settings
-│   └── 11-vapi-assistant-config.md  # Copy-paste system prompt & tool schema
-│
+├── README.md
+├── render.yaml                                  # Render Blueprint configuration
+├── docs/                                        # Architecture, API, schema, and Vapi specs
+│   ├── 00-architecture.md
+│   ├── 01-tech-stack.md
+│   ├── 02-database-schema.md
+│   ├── 03-api-spec.md
+│   ├── 04-voice-agent-design.md
+│   ├── 05-env-and-secrets.md
+│   ├── 06-setup-provisioning.md
+│   ├── 07-testing-plan.md
+│   ├── 08-readme-template.md
+│   ├── 09-next-steps-bonus.md
+│   ├── 10-render-config.md
+│   └── 11-vapi-assistant-config.md
 └── backend/
     ├── .env.example
     ├── alembic.ini
     ├── pytest.ini
     ├── requirements.txt
-    │
-    ├── alembic/                     # Database migrations
+    ├── alembic/
     │   ├── env.py
+    │   ├── script.py.mako
     │   └── versions/
-    │
+    │       └── 20260905_1354_0863f9b487d0_create_patients_table.py
     ├── app/
-    │   ├── config.py                # Pydantic Settings & env loader
-    │   ├── database.py              # Async SQLAlchemy engine & session factory
-    │   ├── main.py                  # FastAPI entry point & global error handlers
-    │   ├── models.py                # Patient declarative model with constraints
-    │   ├── schemas.py               # PatientCreate, PatientUpdate, APIResponse
-    │   │
+    │   ├── config.py                            # Settings & environment loading
+    │   ├── database.py                          # Async SQLAlchemy engine & get_db
+    │   ├── main.py                              # FastAPI app, CORS, error handlers, / & /health
+    │   ├── models.py                            # Patient ORM model, CHECK constraints, indexes
+    │   ├── schemas.py                           # Pydantic v2 schemas & field validators
     │   ├── routers/
-    │   │   ├── patients.py          # CRUD REST endpoints (/patients)
-    │   │   └── vapi_webhook.py      # Authenticated tool-call webhook router
-    │   │
+    │   │   ├── patients.py                      # /patients CRUD endpoints
+    │   │   └── vapi_webhook.py                  # POST /vapi/register-patient webhook
     │   └── services/
-    │       └── patient_service.py   # Core reusable patient registration logic
-    │
-    └── tests/                       # Automated test suite
-        ├── conftest.py              # Pytest async fixtures & client
-        ├── test_patients_api.py     # CRUD & error envelope tests
-        └── test_vapi_webhook.py     # Vapi payload, auth, & failure tests
+    │       └── patient_service.py               # create_patient_record()
+    └── tests/
+        ├── conftest.py
+        ├── test_patients_api.py
+        └── test_vapi_webhook.py
 ```
 
 ---
 
-## 🔮 Known Limitations & Roadmap
+## Known Limitations & Roadmap
 
-### Current Limitations
-1. **Render Free-Tier Spin-Down**: Free instances sleep after 15 minutes of inactivity (~30s cold start). Mitigated using an external UptimeRobot ping on `/health` every 5 minutes.
-2. **Duplicate Caller Detection**: In this MVP release, multiple calls from the same phone number create separate records.
+### Known Limitations
+- **MVP Security Scope**: `POST /vapi/register-patient` enforces `X-Vapi-Secret` / `Bearer` authentication, but the `/patients` CRUD endpoints have no authentication or rate limiting.
+- **Not HIPAA-Compliant**: No vendor BAAs, audit logging, or field-level encryption at rest are implemented.
+- **No Duplicate-Caller Handling**: Duplicate phone numbers create new patient rows (the partial index `idx_patients_phone` exists in `models.py`, but HTTP `409` duplicate detection is not implemented).
+- **Basic State Validation**: `state` is validated against `^[A-Z]{2}$` (any two uppercase letters), not against a list of valid U.S. postal abbreviations.
+- **Free-Tier Constraints**: Render's free Web Service spins down after 15 minutes of inactivity (causing cold-start latency unless kept warm with an external `/health` ping), and Supabase/Vapi free tiers carry storage and trial-credit caps.
 
-### Planned Enhancements (Bonus Backlog)
-- 🔁 **Caller ID & Duplicate Update Flow**: Detect repeat callers and offer to update existing profile via `PUT /patients/{id}`.
-- 💬 **SMS Confirmation**: Send instant SMS summaries with patient ID via Twilio Messaging upon successful intake.
-- 📊 **Provider Admin Portal**: Lightweight FastAPI Jinja2 web interface displaying real-time patient queues.
-- 🌐 **Multilingual Call Transfer**: Automatic language detection (Spanish, French) with transfer to localized assistants.
-- 🏥 **EHR Outbound Webhook**: Forward registrations into Epic / Cerner / AthenaHealth sandbox environments.
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+### Planned Enhancements (`docs/09-next-steps-bonus.md`)
+- Duplicate caller detection (`409` + update flow via `PUT /patients/{id}`)
+- Post-registration SMS confirmation
+- Read-only admin dashboard
+- Multilingual call routing
+- Outbound EHR webhook notifications
